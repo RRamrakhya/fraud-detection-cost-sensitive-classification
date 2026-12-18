@@ -1,0 +1,35 @@
+{
+  "models": {
+    "logreg": {
+      "pr_auc": 0.4067263443069026,
+      "roc_auc": 0.9175445549916156,
+      "recall_at_1pct": 0.47393364928909953,
+      "precision_at_1pct": 0.4878048780487805
+    },
+    "logreg+feats": {
+      "pr_auc": 0.7422049724855024,
+      "roc_auc": 0.9724024215806004,
+      "recall_at_1pct": 0.6966824644549763,
+      "precision_at_1pct": 0.7170731707317073
+    },
+    "hgb": {
+      "pr_auc": 0.7289248881824966,
+      "roc_auc": 0.9893222543406571,
+      "recall_at_1pct": 0.6398104265402843,
+      "precision_at_1pct": 0.6585365853658537
+    },
+    "hgb+feats": {
+      "pr_auc": 0.9014943422601723,
+      "roc_auc": 0.9973112481746645,
+      "recall_at_1pct": 0.8104265402843602,
+      "precision_at_1pct": 0.8341463414634146
+    }
+  },
+  "threshold": 0.01019262049509919,
+  "test_costs": {
+    "flag nothing": 25807.97,
+    "flag everything": 102575.0,
+    "default threshold 0.5": 12179.230000000001,
+    "cost-optimal threshold (from validation)": 4320.66
+  }
+}

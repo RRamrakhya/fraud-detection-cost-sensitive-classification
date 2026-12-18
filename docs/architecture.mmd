@@ -1,0 +1,8 @@
+flowchart LR
+  TX["Synthetic card transactions<br/>90 days, ~1% fraud"] --> FEAT["leak-safe features<br/>only past data per card"]
+  FEAT --> SPLIT["time split<br/>70% train / 15% validation / 15% test"]
+  SPLIT --> MODEL["Logistic regression and<br/>gradient boosting"]
+  MODEL --> CAL["calibration check"]
+  MODEL --> THR["choose threshold on validation<br/>minimise expected cost"]
+  THR --> TEST["evaluate once on test<br/>recall at flag rate, PR-AUC, cost"]
+  TEST --> REP["reports/metrics.json + figures"]

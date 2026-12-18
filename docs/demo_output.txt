@@ -1,0 +1,44 @@
+Transactions: 136,763 on 5,956 cards over 90 days; fraud rate 1.05% (1,440 fraud txns)
+Chronological split  train 95,734 (0.98% fraud) | validation 20,514 (1.41%) | test 20,515 (1.03%)
+Naive 'always legit' accuracy on test: 98.97%  <- why accuracy is useless here; we use PR-AUC and money
+
+== 1. Model comparison on the TEST period (trained on the past only)
+  model                               PR-AUC  ROC-AUC  recall@1%  precision@1%
+  Logistic regression, raw columns     0.407    0.918      47.4%         48.8%
+  Logistic regression + velocity feats   0.742    0.972      69.7%         71.7%
+  Gradient boosting, raw columns       0.729    0.989      64.0%         65.9%
+  Gradient boosting + velocity feats   0.901    0.997      81.0%         83.4%
+  (random scoring has PR-AUC = fraud rate = 0.010)
+
+== 2. Pick the alert threshold by MONEY, on the validation period
+  assumptions: a missed fraud costs its amount; every flagged transaction costs $5 of analyst time
+  chosen threshold (validation) = 0.0102
+  policy on TEST                             flagged  fraud caught  total cost $  saved vs nothing
+  flag nothing                                     0        0/211         25,808              0.0%
+  flag everything                             20,515      211/211        102,575           -297.5%
+  default threshold 0.5                          175      157/211         12,179             52.8%
+  cost-optimal threshold (from validation)       551      200/211          4,321             83.3%
+  at the chosen threshold: 2.69% of transactions flagged, precision 36.3%, recall 94.8%
+
+== 3. Calibration of the boosted model's probabilities on TEST (are scores real probabilities?)
+  score_bin     n  mean_predicted  observed_rate
+  0.00-0.01 19962          0.0002         0.0006
+  0.01-0.05   223          0.0236         0.0404
+  0.05-0.20   105          0.0968         0.1333
+  0.20-0.50    50          0.3536         0.4000
+  0.50-0.80    24          0.6644         0.4167
+  0.80-1.00   151          0.9699         0.9735
+
+== 4. What the model uses (permutation importance on validation, drop in PR-AUC)
+  amount                      0.0871
+  is_online                   0.0796
+  hour                        0.0461
+  secs_since_prev             0.0426
+  amount_sum_24h              0.0369
+  country_mismatch            0.0325
+
+== 5. Leakage check: same model, one extra feature computed from ALL labels (do NOT do this)
+  honest features, same kind of model     : test PR-AUC 0.901
+  + label-derived 'card fraud rate'       : test PR-AUC 0.957  <- leakage, not skill; it would collapse in production
+
+Saved reports/metrics.json and figures. Total runtime 15s
